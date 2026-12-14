@@ -49,26 +49,30 @@ jobs:
           fi
           echo "Latest upstream tag: ${tag}"
 
-          build="false"
+          build="true"
           if [ "${FORCE}" = "true" ]; then
-            build="true"
             echo "Forced build requested via workflow_dispatch"
           else
-            # Anonymous pull token for a public package; a 200 means we
-            # already published this exact tag, so nothing to do today.
-            token="$(curl -fsSL \
+            # Anonymous pull token for a public package. Before the first
+            # push the token endpoint returns 403, which is fine: we simply
+            # build. Only a confirmed 200 on the manifest skips the build.
+            token="$(curl -sSL \
               "https://ghcr.io/token?scope=repository:sernafa/nanobot:pull" \
-              | jq -r '.token')"
-            code="$(curl -sS -o /dev/null -w '%{http_code}' \
-              -H "Authorization: Bearer ${token}" \
-              -H 'Accept: application/vnd.oci.image.index.v1+json' \
-              -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' \
-              -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
-              -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \
-              "https://ghcr.io/v2/sernafa/nanobot/manifests/${tag}")"
-            echo "GHCR manifest check for ${tag}: HTTP ${code}"
-            if [ "${code}" != "200" ]; then
-              build="true"
+              | jq -r '.token // empty' || true)"
+            if [ -n "${token}" ]; then
+              code="$(curl -sS -o /dev/null -w '%{http_code}' \
+                -H "Authorization: Bearer ${token}" \
+                -H 'Accept: application/vnd.oci.image.index.v1+json' \
+                -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' \
+                -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
+                -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \
+                "https://ghcr.io/v2/sernafa/nanobot/manifests/${tag}")"
+              echo "GHCR manifest check for ${tag}: HTTP ${code}"
+              if [ "${code}" = "200" ]; then
+                build="false"
+              fi
+            else
+              echo "No anonymous token (package not published yet); building"
             fi
           fi
 
