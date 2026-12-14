@@ -1,33 +1,33 @@
-# nanobot (imagen Docker)
+# nanobot (Docker image)
 
-Imagen Docker de [HKUDS/nanobot](https://github.com/HKUDS/nanobot) construida automáticamente a partir de los releases oficiales y publicada como paquete público en GHCR.
+Docker image of [HKUDS/nanobot](https://github.com/HKUDS/nanobot), built automatically from upstream releases and published as a public package on GHCR.
 
 ```bash
 docker pull ghcr.io/sernafa/nanobot:latest
 ```
 
-## Cómo funciona
+## How it works
 
-El workflow [`.github/workflows/build-image.yml`](.github/workflows/build-image.yml) se ejecuta **a diario** (cron `17 4 * * *`) y también manualmente (`workflow_dispatch`):
+The [`.github/workflows/build-image.yml`](.github/workflows/build-image.yml) workflow runs **daily** (cron `17 4 * * *`) and can also be triggered manually (`workflow_dispatch`):
 
-1. Resuelve el último tag estable de `HKUDS/nanobot` con `git ls-remote` (sin clonar nada y sin consumir cuota de la API).
-2. Comprueba si `ghcr.io/sernafa/nanobot:<tag>` ya existe en GHCR (consultando el manifest de forma anónima).
-3. Si no existe, construye la imagen **directamente desde el contexto remoto** `https://github.com/HKUDS/nanobot.git#<tag>` (BuildKit descarga el código, no hay checkout del upstream) y la publica.
+1. Resolves the latest stable tag of `HKUDS/nanobot` using `git ls-remote` — no clone, no GitHub API quota.
+2. Checks whether `ghcr.io/sernafa/nanobot:<tag>` already exists in GHCR (anonymous manifest query).
+3. If it doesn't, builds the image **directly from the remote context** `https://github.com/HKUDS/nanobot.git#<tag>` (BuildKit fetches the source; the upstream repo is never checked out) and publishes it.
 
-## Qué incluye la imagen
+## What the image includes
 
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
-| Plataforma | `linux/amd64` |
+| Platform | `linux/amd64` |
 | `NANOBOT_EXTRAS` | `api,documents,langfuse,pdf` |
 | `NANOBOT_CHANNELS` | `email,telegram,websocket,whatsapp` |
-| Tags | `v<versión>` por cada release upstream + `latest` |
+| Tags | `v<version>` for every upstream release + `latest` |
 
-Si quieres cambiar plataformas, canales o extras, edita el paso *Build and push image* del workflow.
+To change platforms, channels or extras, edit the *Build and push image* step of the workflow.
 
-## Uso
+## Usage
 
-La imagen ejecuta `nanobot` como usuario no-root (`nanobot`, UID 1000) y expone los puertos `18790` (WebUI) y `8765`. Monta un volumen para los datos:
+The image runs `nanobot` as a non-root user (`nanobot`, UID 1000) and exposes ports `18790` (WebUI) and `8765`. Mount a volume for data:
 
 ```bash
 docker run -d --name nanobot \
@@ -36,6 +36,6 @@ docker run -d --name nanobot \
   ghcr.io/sernafa/nanobot:latest
 ```
 
-Para el resto de la configuración (proveedores de IA, canales, gateway), sigue la documentación oficial: <https://github.com/HKUDS/nanobot>.
+For everything else (AI providers, channels, gateway), see the official documentation: <https://github.com/HKUDS/nanobot>.
 
-> **Nota**: imagen no oficial mantenida por [sernafa](https://github.com/sernafa). El software es [nanobot de HKUDS](https://github.com/HKUDS/nanobot) (MIT).
+> **Note**: unofficial image maintained by [sernafa](https://github.com/sernafa). The software itself is [nanobot by HKUDS](https://github.com/HKUDS/nanobot) (MIT).
