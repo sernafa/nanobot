@@ -36,6 +36,22 @@ docker run -d --name nanobot \
   ghcr.io/sernafa/nanobot:latest
 ```
 
-For everything else (AI providers, channels, gateway), see the official documentation: <https://github.com/HKUDS/nanobot>.
+For everything else (AI providers, channels, gateway), see the official documentation: <https://nanobot.wiki/>.
 
-> **Note**: unofficial image maintained by [sernafa](https://github.com/sernafa). The software itself is [nanobot by HKUDS](https://github.com/HKUDS/nanobot) (MIT).
+## Upstream project
+
+nanobot is developed by [HKUDS](https://github.com/HKUDS) and its contributors.
+
+- GitHub: <https://github.com/HKUDS/nanobot>
+- PyPI: <https://pypi.org/project/nanobot-ai/>
+- Documentation: <https://nanobot.wiki/>
+
+Please refer to the upstream project for nanobot documentation, configuration, issues, and feature requests.
+
+## License
+
+The Dockerfile, GitHub Actions workflow, documentation, and other original files in this repository are licensed under the [MIT License](LICENSE).
+
+nanobot itself is a separate upstream project licensed under the MIT License. See the [upstream repository](https://github.com/HKUDS/nanobot) for its copyright and license information.
+
+> **Note**: unofficial image maintained by [sernafa](https://github.com/sernafa).
